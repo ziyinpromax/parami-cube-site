@@ -200,8 +200,16 @@
     var container = document.getElementById('cube-canvas');
     var w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    // Fix (2026-12-08, phone-proven): the old call passed `false`
+    // (updateStyle), so the canvas kept its DRAWING-BUFFER size as its
+    // CSS size — on a DPR>1 phone it rendered 2x too big, cropped on
+    // every side and covering the hint text. `true` sets the CSS size
+    // to w x h while the buffer stays at w x DPR for crispness.
+    renderer.setSize(w, h, true);
     camera.aspect = w / h;
+    // Narrow/portrait container: pull the camera back so the whole
+    // cube (max projected width ~4.2 units incl. turns) stays in frame.
+    orbit.radius = camera.aspect >= 1 ? 7.6 : Math.min(9.5, 7.6 / camera.aspect);
     camera.updateProjectionMatrix();
   }
 
