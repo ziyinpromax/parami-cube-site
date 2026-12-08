@@ -12,7 +12,7 @@ body {
   background: var(--bg); color: var(--ink);
   max-width: 560px; margin: 0 auto; min-height: 100vh;
   display: flex; flex-direction: column;
-  padding: 0 12px 16px;
+  padding: 0 12px 16px; overflow-x: hidden;
 }
 h1 { font-size: 26px; line-height: 1.1; }
 h3 { font-size: 16px; }
@@ -38,10 +38,14 @@ h3 { font-size: 16px; }
   background: var(--purple-soft); padding: 6px; border-radius: 999px;
 }
 .tab-btn {
-  flex: 1; border: none; background: transparent; color: var(--purple-dark);
-  font-size: 14px; font-weight: 700; padding: 11px 2px; border-radius: 999px;
-  cursor: pointer; white-space: nowrap;
+  flex: 1; min-width: 0; border: none; background: transparent; color: var(--purple-dark);
+  font-size: 13px; font-weight: 700; padding: 10px 2px; border-radius: 999px;
+  cursor: pointer; white-space: normal; line-height: 1.25;
 }
+/* Fix (2026-12-08, phone-proven): the old `white-space: nowrap` + flex
+ * min-width:auto let the wide Burmese labels force the tab bar past the
+ * right edge, cutting the timer tab off. min-width:0 lets the buttons
+ * shrink to equal widths and the labels wrap instead of overflowing. */
 .tab-btn.active { background: var(--purple); color: #fff; box-shadow: 0 3px 8px rgba(124,77,255,.4); }
 
 .tab-panel { display: none; }
@@ -72,8 +76,10 @@ h3 { font-size: 16px; }
   border: 2px solid var(--border); border-radius: var(--radius);
   overflow: hidden;
 }
-#cube-canvas { width: 100%; height: 320px; touch-action: none; }
-#cube-canvas canvas { display: block; }
+#cube-canvas { width: 100%; height: 320px; touch-action: none; overflow: hidden; }
+/* Fix (2026-12-08, phone-proven): the canvas must never be able to spill
+ * over the hint text again — the CSS size is forced to the container. */
+#cube-canvas canvas { display: block; width: 100%; height: 100%; }
 #cube-hint {
   text-align: center; font-size: 13px; color: var(--muted);
   padding: 8px 10px 12px;
@@ -190,7 +196,13 @@ h3 { font-size: 16px; }
 
 .app-footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: auto; padding-top: 18px; }
 
+@media (max-width: 480px) {
+  /* Narrow phones: smaller tab labels, no emoji — all 4 tabs stay on one
+   * row and fully visible even with a wide Burmese system font. */
+  .tab-btn { font-size: 12px; }
+  .tab-btn .t-ico { display: none; }
+}
+
 @media (max-width: 360px) {
-  .tab-btn { font-size: 12.5px; }
   #timer-time { font-size: 46px; }
 }
