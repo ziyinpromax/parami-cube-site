@@ -78,8 +78,10 @@ h3 { font-size: 16px; }
 }
 #cube-canvas { width: 100%; height: 320px; touch-action: none; overflow: hidden; }
 /* Fix (2026-12-08, phone-proven): the canvas must never be able to spill
- * over the hint text again — the CSS size is forced to the container. */
-#cube-canvas canvas { display: block; width: 100%; height: 100%; }
+ * over the hint text again — the CSS size is forced to the container.
+ * !important (2026-12-08, v3): an inline style from a bad setSize call
+ * must never win over the container size again. */
+#cube-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
 #cube-hint {
   text-align: center; font-size: 13px; color: var(--muted);
   padding: 8px 10px 12px;
