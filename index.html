@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cube Train — ကျူ့ဘ်သင်တန်း</title>
+<meta name="theme-color" content="#7c4dff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="40" height="40">
+      <rect x="6" y="6" width="14" height="14" rx="3" fill="#f44336"/>
+      <rect x="26" y="6" width="14" height="14" rx="3" fill="#ffeb3b"/>
+      <rect x="6" y="26" width="14" height="14" rx="3" fill="#4caf50"/>
+      <rect x="26" y="26" width="14" height="14" rx="3" fill="#2196f3"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>Cube Train</h1>
+    <p>ကျူ့ဘ်ဖြေနည်း သင်တန်း</p>
+  </div>
+</header>
+
+<div id="core-error" class="error-banner" hidden>
+  ⚠️ ကျူ့ဘ်အင်ဂျင် (cube-core.js) မတွေ့ပါ။ ဖိုင်ကို ပြန်စစ်ပေးပါ။
+</div>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="cube" role="tab">🧊 ကျူ့ဘ်</button>
+  <button class="tab-btn" data-tab="trainer" role="tab">📖 သင်တန်း</button>
+  <button class="tab-btn" data-tab="solver" role="tab">🧩 ဖြေရှင်းနည်း</button>
+  <button class="tab-btn" data-tab="timer" role="tab">⏱️ အချိန်မှတ်</button>
+</nav>
+
+<main>
+  <!-- ============ TAB 1: 3D CUBE ============ -->
+  <section id="tab-cube" class="tab-panel active">
+    <div id="cube-wrap">
+      <div id="cube-canvas"></div>
+      <div id="cube-hint">ဆွဲပြီး လှည့်ကြည့်ပါ • မြန်မြန်ပွတ်ရင် မျက်နှာလှည့်မယ်</div>
+    </div>
+
+    <div class="move-grid" id="move-grid">
+      <button data-mv="U">U</button><button data-mv="U'">U'</button>
+      <button data-mv="D">D</button><button data-mv="D'">D'</button>
+      <button data-mv="L">L</button><button data-mv="L'">L'</button>
+      <button data-mv="R">R</button><button data-mv="R'">R'</button>
+      <button data-mv="F">F</button><button data-mv="F'">F'</button>
+      <button data-mv="B">B</button><button data-mv="B'">B'</button>
+    </div>
+
+    <div class="row">
+      <button id="btn-scramble" class="btn primary big">🎲 မွှေ</button>
+      <button id="btn-reset" class="btn big">🔄 အစက ပြန်</button>
+    </div>
+
+    <div class="history-box">
+      <span class="label">လှည့်ခဲ့တာများ</span>
+      <div id="move-history" class="history">—</div>
+      <div id="solved-badge" class="solved-badge" hidden>✅ ဖြေရှင်းပြီး!</div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: TRAINER ============ -->
+  <section id="tab-trainer" class="tab-panel">
+    <p class="intro">အခြေခံအဆင့် ၇ ဆင့် — တစ်ဆင့်ချင်း လေ့ကျင့်ပါ။</p>
+    <div id="trainer-steps"></div>
+  </section>
+
+  <!-- ============ TAB 3: SOLVER ============ -->
+  <section id="tab-solver" class="tab-panel">
+    <p class="intro">ကျူ့ဘ်အရောင်တွေ ထည့်ပါ။ အလယ်အကွက်က သော့ခတ်ထားပါတယ်။</p>
+    <div id="net-wrap"></div>
+    <div class="row">
+      <button id="btn-solve" class="btn primary big">🔍 ဖြေရှင်းချက် ရှာ</button>
+      <button id="btn-play-solution" class="btn big" disabled>▶️ Play</button>
+    </div>
+    <div class="row">
+      <button id="btn-sample" class="btn">🎲 နမူနာ ဖြည့်</button>
+      <button id="btn-clear-net" class="btn">🧹 ရှင်း</button>
+    </div>
+    <div id="net-status" class="net-status">အခြေအနေ: —</div>
+    <div id="solve-errors" class="error-list" hidden></div>
+    <div id="solve-result"></div>
+  </section>
+
+  <!-- ============ TAB 4: TIMER ============ -->
+  <section id="tab-timer" class="tab-panel">
+    <div class="scramble-box">
+      <span class="label">Scramble</span>
+      <div id="timer-scramble" class="scramble-text">—</div>
+      <button id="btn-new-scramble" class="btn small">🎲 Scramble အသစ်</button>
+    </div>
+    <div id="timer-display" class="timer-display" tabindex="0" role="button" aria-label="အချိန်မှတ် စတင်/ရပ်ရန် နှိပ်ပါ">
+      <div id="timer-time">0.00</div>
+      <div id="timer-state" class="timer-state">နှိပ်ပြီး စတင်ပါ</div>
+    </div>
+    <p class="timer-tip">ဖိပြီး စတင်မယ် • ထပ်နှိပ်ရင် ရပ်မယ် • Space ခလုတ်လည်း ရတယ်</p>
+    <div class="stats-grid">
+      <div class="stat"><span class="label">အမြန်ဆုံး</span><b id="stat-best">—</b></div>
+      <div class="stat"><span class="label">ပျမ်းမျှ (၅ ကြိမ်)</span><b id="stat-avg5">—</b></div>
+      <div class="stat"><span class="label">ကြိမ်ရေ</span><b id="stat-count">0</b></div>
+    </div>
+    <div class="row between">
+      <h3 class="section-title">နောက်ဆုံး အချိန်များ</h3>
+      <button id="btn-clear-times" class="btn small ghost">ရှင်း</button>
+    </div>
+    <ol id="times-list" class="times-list"></ol>
+  </section>
+</main>
+
+<footer class="app-footer">Cube Train • အော့ဖ်လိုင်း သုံးလို့ရတယ် 📴</footer>
+
+<script src="lib/three.min.js"></script>
+<script src="js/cube-core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
