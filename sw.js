@@ -1,5 +1,8 @@
-/* Cube Train service worker — offline-first cache of local files only. */
-var CACHE = 'cube-train-v1';
+/* Cube Train service worker — offline-first cache of local files only.
+ * Bump CACHE on every release: the old worker serves its cached files
+ * forever otherwise (the fix of 2026-12-08 was invisible until the
+ * cache name changed). */
+var CACHE = 'cube-train-v2';
 var FILES = [
   './', 'index.html', 'manifest.json', 'icon.svg',
   'css/style.css', 'js/app.js', 'js/cube-core.js', 'lib/three.min.js'
